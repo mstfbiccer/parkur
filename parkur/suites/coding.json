@@ -1,0 +1,172 @@
+{
+ "id": "coding",
+ "lang": "en",
+ "name": "Coding test",
+ "desc": "Python output tracing, bug spotting, SQL, regex and time complexity.",
+ "groups": [
+  {
+   "name": "Output tracing",
+   "instruction": "Trace the code step by step. On the last line write only 'Answer: <number>'.",
+   "max_tokens": 300,
+   "shots": [
+    {
+     "q": "What does the following Python code print?\n\nx = [1, 2, 3]\nprint(len(x) * 2)",
+     "a": "len(x) is 3, and 3 * 2 = 6.\nAnswer: 6"
+    },
+    {
+     "q": "What does the following Python code print?\n\nprint(17 // 5)",
+     "a": "Integer division of 17 by 5 gives 3.\nAnswer: 3"
+    }
+   ],
+   "cases": [
+    {
+     "id": "mutable-default",
+     "q": "What does the following Python code print?\n\ndef add(x, items=[]):\n    items.append(x)\n    return len(items)\n\nadd(1)\nadd(2)\nprint(add(3))",
+     "check": {
+      "type": "number",
+      "value": 3
+     }
+    },
+    {
+     "id": "slicing-sum",
+     "q": "What does the following Python code print?\n\nnums = [2, 4, 6, 8, 10]\nprint(sum(nums[1:4]))",
+     "check": {
+      "type": "number",
+      "value": 18
+     }
+    },
+    {
+     "id": "loop-total",
+     "q": "What does the following Python code print?\n\ntotal = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += i * 2\n    else:\n        total += i\nprint(total)",
+     "check": {
+      "type": "number",
+      "value": 21
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bug spotting",
+   "instruction": "Write only the letter of the correct option.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "Which error does `10 / 0` raise in Python?\nA) TypeError\nB) ZeroDivisionError\nC) ValueError\nD) NameError",
+     "a": "B"
+    },
+    {
+     "q": "Which error is raised when looking up a missing key with `d['missing']`?\nA) KeyError\nB) IndexError\nC) AttributeError\nD) SyntaxError",
+     "a": "A"
+    }
+   ],
+   "cases": [
+    {
+     "id": "off-by-one",
+     "q": "On a non-empty list, what error does `for i in range(len(items)): print(items[i + 1])` raise on the last iteration?\nA) IndexError\nB) KeyError\nC) TypeError\nD) ValueError",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "list-alias",
+     "q": "After running `a = [1, 2, 3]; b = a; b.append(4)`, why does `a` also contain `4`?\nA) append copies both lists\nB) a and b point to the same list object\nC) Python lists are always global\nD) b = a makes a deep copy",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "sql-null-en",
+     "q": "In SQL, why does `WHERE phone = NULL` return no rows even when some rows contain NULL?\nA) NULL is case-sensitive\nB) WHERE cannot filter text columns\nC) Comparing with NULL using = yields UNKNOWN; IS NULL must be used\nD) NULL equals the empty string",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    }
+   ]
+  },
+  {
+   "name": "SQL and regex",
+   "instruction": "Write only the letter of the correct option.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "Which SQL clause sorts result rows in ascending or descending order?\nA) GROUP BY\nB) ORDER BY\nC) DISTINCT\nD) UNION",
+     "a": "B"
+    },
+    {
+     "q": "Which string matches the regex `^\\d+$`?\nA) 42a\nB) a42\nC) 42\nD) -42",
+     "a": "C"
+    }
+   ],
+   "cases": [
+    {
+     "id": "having-en",
+     "q": "Which SQL clause filters groups created by `GROUP BY` (for example, keeping departments with more than 5 employees)?\nA) WHERE\nB) ORDER BY\nC) LIMIT\nD) HAVING",
+     "check": {
+      "type": "choice",
+      "value": "D"
+     }
+    },
+    {
+     "id": "regex-code",
+     "q": "Which string matches the regex `^[a-z]{2}\\d{3}$`?\nA) ab12\nB) AB123\nC) xy405\nD) xyz405",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "left-join-en",
+     "q": "Table `users` has 4 rows and `orders` has 1 order each for only 2 of those users. How many rows does `SELECT * FROM users LEFT JOIN orders ON users.id = orders.user_id` return?\nA) 2\nB) 4\nC) 6\nD) 8",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Time complexity",
+   "instruction": "Write only the letter of the correct option.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "What is the time complexity of summing all elements of an array of length n in a single loop?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n^2)",
+     "a": "C"
+    },
+    {
+     "q": "What is the time complexity of reading an array element by index `arr[5]`?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n log n)",
+     "a": "A"
+    }
+   ],
+   "cases": [
+    {
+     "id": "binary-search",
+     "q": "What is the worst-case time complexity of binary search on a sorted array of n elements?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n log n)",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "dict-lookup",
+     "q": "What is the average-case time complexity of checking `key in d` on a Python dict of size n?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n^2)",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "nested-pairs",
+     "q": "What is the time complexity of a nested loop visiting every pair `(i, j)` with `0 <= i < j < n`?\nA) O(n)\nB) O(n log n)\nC) O(n^2)\nD) O(2^n)",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    }
+   ]
+  }
+ ]
+}
