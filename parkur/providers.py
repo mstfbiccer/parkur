@@ -135,10 +135,17 @@ async def list_models(pid, base_url=None, key=None):
         raise ProviderError(tr("Adrese ulaşılamadı. Kendi bilgisayarın ya da sunucunsa model programının açık olduğundan ve adresin doğru olduğundan emin ol."))
     if r.status_code != 200:
         raise ProviderError(_explain(r.status_code, r.content))
-    data = r.json()
+    try:
+        data = r.json()
+    except ValueError:
+        raise ProviderError(_explain(r.status_code, r.content))
     items = data.get("data", data.get("models", [])) if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        raise ProviderError(_explain(r.status_code, r.content))
     out = []
     for m in items:
+        if not isinstance(m, dict):
+            continue
         mid = (m.get("id") or m.get("name") or "").removeprefix("models/")
         if not mid:
             continue
@@ -158,7 +165,7 @@ async def list_models(pid, base_url=None, key=None):
 
 def _cost(pid, model, usage):
     p = _prices.get((pid, model))
-    if not p or p["in"] < 0:
+    if not p or p["in"] < 0 or p["out"] < 0:
         return None
     c = p["in"] * usage.get("in", 0) + p["out"] * usage.get("out", 0)
     peak = p.get("peak") or {}
@@ -207,7 +214,8 @@ async def stream(pid, model, messages, *, max_tokens=1024, temperature=0.0, thin
                     tries += 1
                     if r.status_code in (400, 422) and tries < 6:
                         low = raw.lower()
-                        bad = next((k for k in ("stream_options", "thinking", "temperature", "max_tokens") if k in low and k in body), None)
+                        bad = next((k for k in ("stream_options", "thinking", "temperature", "max_tokens")
+                                    if k in body and (k in low or (k == "stream_options" and "include_usage" in low))), None)
                         if bad:
                             _dropped.setdefault((pid, model), set()).add(bad)
                             continue
@@ -223,9 +231,16 @@ async def stream(pid, model, messages, *, max_tokens=1024, temperature=0.0, thin
                         if not line.startswith("data:"):
                             continue
                         data = line[5:].strip()
+                        if not data:
+                            continue
                         if data == "[DONE]":
                             break
-                        ev = json.loads(data)
+                        try:
+                            ev = json.loads(data)
+                        except ValueError:
+                            raise ProviderError(_explain(500, data))
+                        if not isinstance(ev, dict):
+                            continue
                         if ev.get("error"):
                             raise ProviderError(_explain(500, data))
                         u = ev.get("usage")
