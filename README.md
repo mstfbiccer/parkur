@@ -119,7 +119,7 @@ These sets are small. They give you a first impression, and a gap of one or two 
 
 Parkur has no account, no telemetry and no server of its own. It listens only on your computer. If you connect an assistant, it can read your tests, prompts and answers, and it has no tool that returns your API keys.
 
-API keys are kept in the macOS Keychain. Other programs running under your user account may be able to read that entry. On Linux and Windows the keys are in `~/.parkur/keys.json`; on Linux only your user can open the file. Your questions go to the providers you pick and to your own Colab account, so check their terms before you send anything confidential.
+API keys are kept in the macOS Keychain. Other programs running under your user account may be able to read that entry. On Linux and Windows the keys are in `~/.parkur/keys.json`; on Linux only your user can open the file. Your questions go to the providers you pick and to your own Colab account, so check their terms before you send anything confidential. Your Hugging Face token goes only to Hugging Face and to your own Colab runtime, where it is set as `HF_TOKEN` so gated models can load. The assistant connection never reads it.
 
 ## Accessibility
 
