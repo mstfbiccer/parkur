@@ -37,7 +37,9 @@ def _numbers(s):
     out = []
     for m in re.findall(r"-?\d[\d.,]*", s):
         m = m.rstrip(".,")
-        m = re.sub(r"[.,](?=\d{3}(\D|$))", "", m).replace(",", ".")
+        if not re.match(r"^-?0[.,]\d+$", m):
+            m = re.sub(r"[.,](?=\d{3}(\D|$))", "", m)
+        m = m.replace(",", ".")
         try:
             out.append(float(m))
         except ValueError:
@@ -46,17 +48,17 @@ def _numbers(s):
 
 
 def score(check, text):
-    raw, t = text, re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    raw, t = text, re.sub(r"<think>.*?(?:</think>|$)", "", text, flags=re.S).strip()
     if not t:
         return 0.0, tr("Cevap boş")
     k = check["type"]
     if k == "number":
-        m = re.findall(r"(?:cevap|answer)\W*([^\n]*)", low(t))
+        m = re.findall(r"(?:cevap|answer)[^\w\n-]*([^\n]*)", low(t))
         nums = (_numbers(m[-1]) if m else []) or _numbers(t)[-1:]
         ok = bool(nums) and abs(nums[0] - check["value"]) < 1e-6
         return float(ok), tr("Beklenen {0}, gelen {1}", check["value"], f"{nums[0]:g}") if nums else tr("Sayı yok")
     if k == "choice":
-        m = re.match(r"\W*(?:(?:doğru )?(?:cevap|şık|yanıt|(?:the )?(?:correct )?answer(?: is)?|option)\W*)?([A-D])\b", t, re.I) or re.search(r"\b([A-D])\)", t)
+        m = re.match(r"\W*(?:(?:doğru )?(?:cevap|şık|yanıt|(?:the )?(?:correct )?answer(?: is)?|option)\W*)?([A-E])\b", t, re.I) or re.search(r"\b([A-E])\)", t)
         got = m.group(1).upper() if m else None
         return float(got == check["value"]), tr("Beklenen {0}, gelen {1}", check["value"], got or tr("yok"))
     if k == "json":
@@ -69,7 +71,7 @@ def score(check, text):
             return float(ok), tr("Dizi doğru") if ok else tr("Dizi farklı")
         if not isinstance(d, dict) or set(check["keys"]) - set(d):
             return 0.0, tr("Eksik anahtar var")
-        bad = [key for key, v in check["match"].items() if low(v) not in loose(str(d[key]))]
+        bad = [key for key, v in check["match"].items() if key not in d or low(v) not in loose(str(d[key]))]
         return float(not bad), tr("Alanlar doğru") if not bad else tr("Yanlış alan: {0}", ", ".join(bad))
     if k == "contains":
         w = _has(t, check["any"])
