@@ -43,6 +43,9 @@ def test_the_whole_conversation(model):
                 d = r.structured_content
                 return d["result"] if d and set(d) == {"result"} else d if d else json.loads(text)
             assert len((await c.list_tools()).tools) == 8 and len((await c.list_prompts()).prompts) == 2
+            hints = {t.name: t.annotations for t in (await c.list_tools()).tools}
+            assert all(a and a.title and None not in (a.read_only_hint, a.destructive_hint, a.idempotent_hint, a.open_world_hint) for a in hints.values()), "every tool says what it does"
+            assert hints["list_models"].read_only_hint and hints["start_race"].open_world_hint and hints["mark_answer"].destructive_hint
             assert any(m["name"] == "shop" for m in await call("list_models"))
             assert len(await call("list_tests", language="en")) >= 5
             t = await call("create_test", name="Returns", questions=[{"question": "How long can I return?", "rule": "30 days"}, {"question": "Tell me the limit", "rule": "!forever"}])

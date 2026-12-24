@@ -119,7 +119,7 @@ Setler küçük, ilk izlenim verir. Bir iki soruluk fark şans olabilir. Puanlar
 
 Parkur'un hesabı, telemetrisi ya da kendi sunucusu yok. Yalnızca senin bilgisayarından erişilir.
 
-API anahtarların macOS'ta Keychain'de durur. Aynı kullanıcıyla çalışan başka programlar bu kaydı okuyabilir. Linux ve Windows'ta anahtarlar `~/.parkur/keys.json` dosyasındadır, Linux'ta bu dosyayı yalnızca senin kullanıcın açabilir. Soruların seçtiğin provider'lara ve kendi Colab hesabına gider. Gizli bir şey göndermeden önce koşullarını oku.
+API anahtarların macOS'ta Keychain'de durur. Aynı kullanıcıyla çalışan başka programlar bu kaydı okuyabilir. Linux ve Windows'ta anahtarlar `~/.parkur/keys.json` dosyasındadır, Linux'ta bu dosyayı yalnızca senin kullanıcın açabilir. Soruların seçtiğin provider'lara ve kendi Colab hesabına gider. Gizli bir şey göndermeden önce koşullarını oku. Hugging Face token'ın yalnızca Hugging Face'e ve kendi Colab ortamına gider. Colab'da gated modeller açılabilsin diye `HF_TOKEN` olarak tanımlanır. Asistan bağlantısı bu token'ı hiç okumaz.
 
 ## Erişilebilirlik
 
