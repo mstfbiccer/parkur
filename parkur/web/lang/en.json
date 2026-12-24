@@ -352,5 +352,16 @@
  "Modeller aynı koşulda koşmadı. Farklı olan: {0}.": "The models did not run under the same conditions. Different: {0}.",
  "API modelleri chat template ile ve provider’ın kendi donanımında koşar, bunlar eşitlenemez: {0}.": "API models run with their chat template on their provider's own hardware, so they cannot be equalized: {0}.",
  "API modelleri için, Colab modelleri her zaman greedy koşar": "for API models; Colab models always decode greedily",
- "herkes aynı koşulda: Colab modelleri düz prompt ile koşar, temperature herkes için 0 olur": "same conditions for everyone: Colab models get the plain prompt, temperature is 0 for all"
+ "herkes aynı koşulda: Colab modelleri düz prompt ile koşar, temperature herkes için 0 olur": "same conditions for everyone: Colab models get the plain prompt, temperature is 0 for all",
+ "İki yarış da bitmiş olmalı.": "Both races must be finished.",
+ "Bu iki yarışta ortak model ve test yok.": "These races have no model and test in common.",
+ "Düzeldi": "Fixed",
+ "Bozuldu": "Broken",
+ "{0} cevap yeniden puanlandı.": "{0} answers rescored.",
+ "iki yarışı karşılaştır": "compare two races",
+ "Çıkış kodu: 0 bozulan yok, 1 bozulan cevap var, 2 komut hatalı.": "Exit code: 0 nothing broke, 1 an answer broke, 2 the command is wrong.",
+ "önceki yarışın id'si": "id of the earlier race",
+ "sonraki yarışın id'si": "id of the later race",
+ "bir yarışı güncel kurallarla yeniden puanla": "rescore a race with the current rules",
+ "yarışın id'si": "id of the race"
 }

@@ -239,12 +239,19 @@ def import_suite(text):
 
 def rescore(rid):
     """Apply the current rules to stored answers, leaving hand-made marks alone."""
+    run = store.one("SELECT config FROM runs WHERE id=?", rid)
+    if not run:
+        raise ValueError(tr("Bu koşu silinmiş."))
     marks = ("Elle işaretlendi", "Asistan işaretledi")
     by_hand = {*marks, *(d.get(m, m) for d in DICTS.values() for m in marks)}
-    cfg = json.loads(store.one("SELECT config FROM runs WHERE id=?", rid)["config"])
+    cfg = json.loads(run["config"])
     by = {(s["id"], c["id"]): c.get("check") for s in cfg["suites"] for _, c in cases(s)}
+    updated = 0
     for r in store.q("SELECT * FROM results WHERE run_id=? AND score IS NOT NULL ", rid):
         check = by.get((r["suite_id"], r["case_id"]))
         if check and r["reason"] not in by_hand:
             v, why = scoring.score(check, r["output"])
-            store.run("UPDATE results SET score=?, reason=? WHERE id=?", v, why, r["id"])
+            if v != r["score"] or why != r["reason"]:
+                store.run("UPDATE results SET score=?, reason=? WHERE id=?", v, why, r["id"])
+                updated += 1
+    return updated

@@ -414,7 +414,7 @@ def main():
     if "--mcp" in sys.argv[1:]:
         from .mcp_server import serve
         return serve()
-    if sys.argv[1:] and sys.argv[1] in ("list", "race", "-h", "--help"):
+    if sys.argv[1:] and sys.argv[1] in ("list", "race", "compare", "rescore", "-h", "--help"):
         from .cli import main as cli
         sys.exit(cli(sys.argv[1:]))
     url, mode = f"http://localhost:{PORT}", next((a for a in sys.argv[1:] if a in ("--web", "--server")), "")
