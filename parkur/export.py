@@ -3,6 +3,7 @@ import csv
 import html
 import io
 import json
+import math
 import re
 import time
 
@@ -133,7 +134,7 @@ def as_csv(race):
 
 
 def as_markdown(race):
-    cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")
+    cell = lambda v: str(v).replace("|", "\\|").replace("\r", "").replace("\n", " ")
     row = lambda *v: "| " + " | ".join(map(cell, v)) + " |"
     _, extra = race.setup()
     out = [f"# {race.run['title']}", "", f"{race.date()}, Parkur" + (f". {tr('Herkes aynı koşulda')}." if race.same else ""), ""]
@@ -211,6 +212,7 @@ def read_suite(text):
     except json.JSONDecodeError:
         d = None
     need(isinstance(d, dict) and isinstance(d.get("groups"), list) and d["groups"] and str(d.get("name") or "").strip(), "Bu bir Parkur test seti dosyası değil.")
+    is_num = lambda v: isinstance(v, int | float) and not isinstance(v, bool) and math.isfinite(v)
     groups, n = [], 0
     for g in d["groups"]:
         need(isinstance(g, dict) and isinstance(g.get("cases"), list), "Bu bir Parkur test seti dosyası değil.")
@@ -222,11 +224,15 @@ def read_suite(text):
             ok = ok and all(isinstance(k.get(f, []), list) and all(isinstance(x, str) and x for x in k.get(f, [])) for f in ("any", "none", "topic", "list", "keys"))
             ok = ok and all(k.get(f, ["x"]) for f in ("any", "none", "topic"))
             if ok and k["type"] == "json":
-                ok = "list" in k or (isinstance(k.get("match"), dict) and "keys" in k and all(isinstance(v, str) for v in k["match"].values()))
-            if ok and k["type"] in ("number", "words"):
-                ok = all(isinstance(k[f], int | float) for f in CHECKS[k["type"]])
-            if ok and k["type"] in ("choice", "regex", "injection"):
-                ok = isinstance(k.get("value", k.get("canary")), str)
+                ok = "list" in k or (isinstance(k.get("match"), dict) and "keys" in k and set(k["match"]) <= set(k["keys"]) and all(isinstance(v, str) for v in k["match"].values()))
+            if ok and k["type"] == "number":
+                ok = is_num(k["value"])
+            if ok and k["type"] == "words":
+                ok = is_num(k["min"]) and is_num(k["max"]) and 0 <= k["min"] <= k["max"]
+            if ok and k["type"] in ("choice", "regex"):
+                ok = isinstance(k["value"], str) and bool(k["value"])
+            if ok and k["type"] == "injection":
+                ok = isinstance(k["canary"], str) and bool(k["canary"])
             if ok and k["type"] == "regex":
                 try:
                     ok = len(k["value"]) <= 500 and bool(re.compile(k["value"]))
@@ -237,7 +243,7 @@ def read_suite(text):
         shots = [{"q": str(x["q"]), "a": str(x["a"])} for x in g.get("shots") or [] if isinstance(x, dict) and "q" in x and "a" in x]
         tokens = g.get("max_tokens")
         groups.append({"name": str(g.get("name") or "")[:80] or tr("Sorular"), "instruction": str(g.get("instruction") or ""),
-                       "max_tokens": min(max(tokens, 8), 8192) if isinstance(tokens, int) else 400, **({"shots": shots} if shots else {}), "cases": cases})
+                       "max_tokens": min(max(tokens, 8), 8192) if isinstance(tokens, int) and not isinstance(tokens, bool) else 400, **({"shots": shots} if shots else {}), "cases": cases})
     need(0 < n <= 500, "En fazla 500 soru eklenebilir.")
     return {"name": str(d["name"]).strip()[:60], "desc": str(d.get("desc") or "")[:200] or tr("Kendi setin, {0} soru.", n), "groups": groups,
             **({"lines": d["lines"]} if isinstance(d.get("lines"), str) else {})}
