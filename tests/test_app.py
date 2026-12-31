@@ -146,7 +146,7 @@ def test_refused_temperature_is_not_shown_as_zero(web):
     picky, other = add(web, "openai", "titiz-2"), add(web, "openai", "model-d")
     run = finish(web, [picky, other], ["talimat"])
     assert all(r["score"] is not None for r in run["results"]), "the question is asked again without a temperature"
-    assert run["conditions"][picky][-1] == "Temperature: provider varsayılanı" and run["conditions"][other][-1] == "Temperature 0"
+    assert run["conditions"][picky][-1] == "Varsayılan temperature" and run["conditions"][other][-1] == "Temperature 0"
     assert "Farklı olan: decoding" in run["warning"]
     late = web.get(f"/api/runs/{run['id']}?after=1").json()
     assert late["conditions"] == run["conditions"] and late["warning"] == run["warning"], "it only becomes known while the race runs"

@@ -345,7 +345,7 @@
  "Repetition penalty {0}": "Repetition penalty {0}",
  "Greedy": "Greedy",
  "Temperature {0}": "Temperature {0}",
- "Temperature: provider varsayılanı": "Temperature: provider default",
+ "Varsayılan temperature": "Default temperature",
  "prompt biçimi": "prompt format",
  "quantization": "quantization",
  "repetition penalty": "repetition penalty",

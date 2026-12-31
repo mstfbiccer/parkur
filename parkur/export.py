@@ -81,7 +81,7 @@ class Race:
         if c["rep"] and c["rep"] != 1:
             out.append(tr("Repetition penalty {0}", dec(c["rep"])))
         t = c["temperature"]  # None: Colab, "default": the model refused the race's temperature
-        out.append(tr("Greedy") if t is None else tr("Temperature: provider varsayılanı") if t == "default" else tr("Temperature {0}", dec(t)))
+        out.append(tr("Greedy") if t is None else tr("Varsayılan temperature") if t == "default" else tr("Temperature {0}", dec(t)))
         return out
 
     def warning(self):

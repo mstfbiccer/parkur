@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -105,7 +106,7 @@ def screens(page, lang, width):
     page.wait_for_selector(f"text={w[1]}", timeout=30000)
     page.click(".grp button")
     ok(page.locator(".warn").count() == 1 and page.locator(".tags li").count() >= 4, f"{tag}: conditions and warning on the race page")
-    ok("Temperature: provider" in page.inner_text(".lanes") and "decoding" in page.inner_text(".warn"), f"{tag}: a refused temperature shows up while the race runs")
+    ok(page.locator('.tags', has_text=re.compile('Varsayılan temperature|Default temperature')).count() == 1 and "decoding" in page.inner_text(".warn"), f"{tag}: a refused temperature shows up while the race runs")
     audit(page, f"{tag} race, results")
     page.click(f"text={w[4]}")
     page.wait_for_selector("dialog .tile")
