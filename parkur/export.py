@@ -80,7 +80,8 @@ class Race:
             out.append("4-bit" if c["quant"] == "4bit" else tr("Tam hassasiyet"))
         if c["rep"] and c["rep"] != 1:
             out.append(tr("Repetition penalty {0}", dec(c["rep"])))
-        out.append(tr("Greedy") if c["temperature"] is None else tr("Temperature {0}", dec(c["temperature"])))
+        t = c["temperature"]  # None: Colab, "default": the model refused the race's temperature
+        out.append(tr("Greedy") if t is None else tr("Temperature: provider varsayılanı") if t == "default" else tr("Temperature {0}", dec(t)))
         return out
 
     def warning(self):

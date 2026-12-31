@@ -38,13 +38,13 @@ uv run parkur race -m deepseek-v4.1-flash -t guardrail-en --prompt prompt.md -o 
 
 These examples run from the source. In the downloaded app, replace `uv run parkur` with `/Applications/Parkur.app/Contents/MacOS/Parkur` on a Mac, `parkur-mcp.exe` on Windows or `./Parkur/Parkur` on Linux.
 
-`-m` and `-t` can be repeated. A model is a name from your line-up or `provider:model`, such as `openrouter:google/gemma-4-31b`. A test is an id from `parkur list` or a file saved with **Save as file**. Reports can be `.html`, `.csv`, `.md` or `.json`.
+`-m` and `-t` can be repeated. A model is a name from your line-up or `provider:model`, such as `openrouter:google/gemma-4-31b-it`. A test is an id from `parkur list` or a file saved with **Save as file**. Reports can be `.html`, `.csv`, `.md` or `.json`.
 
 ## Check every prompt change on GitHub
 
 Keep `prompt.md` and your test file in your repository. With `--min 90`, the job fails when a model scores below 90 percent.
 
-To compare Colab models fairly, add `--same`. Every Colab model then gets the plain few-shot prompt, and temperature is 0 for all models. API models still use their own chat template, and Parkur notes that in the results. From an assistant, the same switch is the `same` parameter of `start_race`.
+To compare Colab models fairly, add `--same`. Every Colab model then gets the plain few-shot prompt, and temperature is 0 for all models. API models still use their own chat template, and Parkur notes that in the results. Some models refuse a temperature and answer with their provider's default, and the results say that too. From an assistant, the same switch is the `same` parameter of `start_race`.
 
 ```yaml
 name: Prompt

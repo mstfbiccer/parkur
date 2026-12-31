@@ -214,8 +214,11 @@ async function runView(id) {
       const all = [...track.querySelectorAll('button')], i = all.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
       if (to == null || !all[to]) return; e.preventDefault(); all.forEach((b, k) => { b.tabIndex = k === to ? 0 : -1; }); all[to].focus();
     } }), p = el('.pct.num'), sp = el('.spd.sm.mut.num', { style: 'text-align:right' });
-    return [m.id, { track, p, sp, node: el('li.lane', { c: m.color, style: `view-transition-name:lane-${m.id}` }, el('div', {}, el('.row', {}, el('i.dot'), el('h2.cut', { title: m.model }, m.label)), el('.mut.sub', { style: 'padding-left:16px' }, source(m) || m.provider_id), run.conditions?.[m.id] && el('ul.tags', { 'aria-label': t('Koşullar') }, run.conditions[m.id].map(x => el('li', {}, x)))), track, p, sp) }];
+    const tags = el('ul.tags', { 'aria-label': t('Koşullar') });
+    return [m.id, { track, p, sp, tags, node: el('li.lane', { c: m.color, style: `view-transition-name:lane-${m.id}` }, el('div', {}, el('.row', {}, el('i.dot'), el('h2.cut', { title: m.model }, m.label)), el('.mut.sub', { style: 'padding-left:16px' }, source(m) || m.provider_id), tags), track, p, sp) }];
   }));
+  const warn = el('p.warn.sm');
+  const drawConditions = () => { M.forEach(m => lane.get(m.id).tags.replaceChildren(...run.conditions[m.id].map(x => el('li', {}, x)))); warn.textContent = run.warning; warn.hidden = !run.warning; };
   const jump = r => { const x = q(r); hit = x.key; open.add(x.s.id + '/' + x.g.name); drawTable(); const c = $('.case.hit'); scrollTo_(c, 'center'); $('.q', c)?.focus({ preventScroll: true }); };
   const drawLane = (m, fresh = 0) => {
     const L = lane.get(m.id), a = [...res.get(m.id)], n = m.total;
@@ -262,17 +265,20 @@ async function runView(id) {
     if (!alive) return;
     try {
       const d = await api(`runs/${id}?after=${last}`), ended = run.status === 'running' && d.status !== 'running';
-      Object.assign(run, { status: d.status, finished: d.finished, note: d.note, colab: d.colab });
+      const moved = JSON.stringify([d.conditions, d.warning]) !== JSON.stringify([run.conditions, run.warning]), news = moved && d.warning;
+      Object.assign(run, { status: d.status, finished: d.finished, note: d.note, colab: d.colab, conditions: d.conditions, warning: d.warning });
       if (!alive) return;
-      if (ended) { await load(); morph(() => { take(d.results); sort(); head(); drawTable(); side(); }); say(`${t('Yarış bitti')}. ${[...M].sort((a, b) => (pct(b) ?? -1) - (pct(a) ?? -1)).map(m => `${m.label} ${pctText(m) || t('Hata')}`).join(', ')}`); return; }
+      if (moved) drawConditions();
+      if (ended) { await load(); morph(() => { take(d.results); sort(); head(); drawTable(); side(); }); say(`${t('Yarış bitti')}. ${[...M].sort((a, b) => (pct(b) ?? -1) - (pct(a) ?? -1)).map(m => `${m.label} ${pctText(m) || t('Hata')}`).join(', ')}${news ? '. ' + news : ''}`); return; }
       if (d.results.length) { take(d.results); if (!open.size) drawTable(); }
       head();
+      if (news) say(news);
     } catch (e) { status.textContent = t('Uygulamaya ulaşılamıyor, yeniden deneniyor.'); }
     timer = setTimeout(poll, 600);
   };
   leave = () => { alive = false; clearTimeout(timer); };
-  take(run.results); sort(); head(); drawTable(); if (run.status === 'running') timer = setTimeout(poll, 400);
-  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.same || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.same && t('Herkes aynı koşulda'), cfg.setup.extra && t('Kendi system prompt’un') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), run.warning && el('p.warn.sm', {}, run.warning), lanes, table, note);
+  take(run.results); sort(); head(); drawTable(); drawConditions(); if (run.status === 'running') timer = setTimeout(poll, 400);
+  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.same || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.same && t('Herkes aynı koşulda'), cfg.setup.extra && t('Kendi system prompt’un') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), warn, lanes, table, note);
 }
 
 /* ---------- Tokenizer */
