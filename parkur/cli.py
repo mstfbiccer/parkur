@@ -106,6 +106,51 @@ async def _race(a):
     return 0
 
 
+def _load_race(rid):
+    store.sweep()
+    run = store.one("SELECT * FROM runs WHERE id=?", rid)
+    if not run:
+        raise ValueError(tr("Bu koşu silinmiş."))
+    rows = [r | {"stats": json.loads(r["stats"])} for r in store.q("SELECT * FROM results WHERE run_id=? ORDER BY id", rid)]
+    return export.Race(run | {"config": json.loads(run["config"])}, rows)
+
+
+def _compare(a):
+    x, y = _load_race(a.before), _load_race(a.after)
+    if "running" in (x.run["status"], y.run["status"]):
+        raise ValueError(tr("İki yarış da bitmiş olmalı."))
+    pairs = [(m, n) for m in x.models for n in y.models if m["id"] == n["id"]]
+    suites = [s for s in x.suites if s["id"] in {z["id"] for z in y.suites} and s.get("kind") != "bpb"]
+    if not pairs or not suites:
+        raise ValueError(tr("Bu iki yarışta ortak model ve test yok."))
+    width = max(len(m["label"]) for m, _ in pairs)
+    changed, broken_total = [], 0
+    for m, _ in pairs:
+        fixed = broken = same = 0
+        for s in suites:
+            for g, c in engine.cases(s):
+                r1, r2 = (r.by.get((m["id"], s["id"], c["id"])) for r in (x, y))
+                if not r1 or not r2 or r1["score"] is None or r2["score"] is None:
+                    continue
+                if bool(r1["score"]) == bool(r2["score"]):
+                    same += 1
+                    continue
+                fixed, broken = fixed + bool(r2["score"]), broken + bool(r1["score"])
+                changed.append((m["label"], f"{s['name']}: {g['name']}", c["q"], bool(r2["score"]), r1["output"], r2["output"]))
+        broken_total += broken
+        print(f"{m['label']:<{width}}  +{fixed}  -{broken}  ={same}")
+    for label, topic, q, is_fixed, out1, out2 in changed:
+        tag = tr("Düzeldi") if is_fixed else tr("Bozuldu")
+        print(f"\n{tag}: {label}, {topic}\n  {' '.join(q.split())[:160]}\n  - {' '.join(out1.split())[:140] or '-'}\n  + {' '.join(out2.split())[:140] or '-'}")
+    return 1 if broken_total else 0
+
+
+def _rescore(a):
+    n = engine.rescore(a.run_id)
+    print(tr("{0} cevap yeniden puanlandı.", n))
+    return 0
+
+
 def main(argv):
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(errors="replace")  # older Windows consoles cannot show every letter
@@ -122,9 +167,14 @@ def main(argv):
     r.add_argument("--min", type=float, metavar="0-100", help=tr("her modelin alması gereken en düşük yüzde"))
     r.add_argument("--temperature", type=float, default=0.0, help=tr("API modelleri için, Colab modelleri her zaman greedy koşar"))
     r.add_argument("--same", action="store_true", help=tr("herkes aynı koşulda: Colab modelleri düz prompt ile koşar, temperature herkes için 0 olur"))
+    c = sub.add_parser("compare", help=tr("iki yarışı karşılaştır"), epilog=tr("Çıkış kodu: 0 bozulan yok, 1 bozulan cevap var, 2 komut hatalı."))
+    c.add_argument("before", help=tr("önceki yarışın id'si"))
+    c.add_argument("after", help=tr("sonraki yarışın id'si"))
+    rs = sub.add_parser("rescore", help=tr("bir yarışı güncel kurallarla yeniden puanla"))
+    rs.add_argument("run_id", help=tr("yarışın id'si"))
     a = p.parse_args(argv)
     try:
-        return _list(a) if a.command == "list" else asyncio.run(_race(a))
+        return {"list": _list, "compare": _compare, "rescore": _rescore}[a.command](a) if a.command != "race" else asyncio.run(_race(a))
     except (ValueError, OSError, providers.ProviderError, colab.ColabError) as e:
         print(e, file=sys.stderr)
         return 2
