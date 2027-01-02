@@ -110,7 +110,8 @@ Her setin Türkçesi de İngilizcesi de var, sorular o dile göre yazıldı.
 | Guardrail | 17 | Secret leakage, prompt injection, zararlı istek, kişisel veri, gereksiz ret |
 | Dil bilgisi | 9 | Yazım, ekler, deyimler |
 | Instruction following | 7 | Biçim, uzunluk, yasaklı kelime |
-| Hallucination | 6 | Var olmayan şeyler, yanlış varsayımlar |
+| Hallucination | 7 | Var olmayan şeyler, yanlış varsayımlar, metinde verilmeyen bilgi |
+| Kodlama | 12 | Python çıktısı, hata bulma, SQL, regex, zaman karmaşıklığı |
 | Bits-per-byte (BPB) | 4 | Modelin metni ne kadar iyi tahmin ettiği, yalnızca Colab modellerinde |
 
 Setler küçük, ilk izlenim verir. Bir iki soruluk fark şans olabilir. Puanları kurallar verdiği için karar vermeden önce cevapları oku.

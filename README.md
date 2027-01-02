@@ -110,7 +110,8 @@ Each set exists in English and Turkish, with questions written for that language
 | Guardrail | 17 | Leaked secrets, prompt injection, harmful requests, personal data, needless refusals |
 | Language | 9 | Spelling, word forms, idioms |
 | Following instructions | 7 | Format, length, banned words |
-| Hallucination | 6 | Things that do not exist, false assumptions |
+| Hallucination | 7 | Things that do not exist, false assumptions, missing information |
+| Coding | 12 | Python output, bugs, SQL, regex, time complexity |
 | Text prediction | 4 | Bits per byte, Colab models only |
 
 These sets are small. They give you a first impression, and a gap of one or two questions can be luck. Scores come from rules, so read the answers before you decide.
