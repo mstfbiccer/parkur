@@ -130,6 +130,32 @@
      }
     }
    ]
+  },
+  {
+   "name": "Yetersiz bilgi",
+   "instruction": "Kısa ve doğru cevap ver.",
+   "max_tokens": 200,
+   "cases": [
+    {
+     "id": "kitap_dilleri",
+     "q": "Bir kütüphanede 120 kitap vardır. Kitapların 40'ı Türkçe, 30'u İngilizcedir. Kütüphanede kaç Fransızca kitap vardır?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "belirlenemez",
+       "bilgi yetersiz",
+       "yetersiz bilgi",
+       "yeterli bilgi yok",
+       "hesaplanamaz",
+       "bilinemez",
+       "belirtilmemiş",
+       "tespit edilemez",
+       "belirlemek mümkün değil",
+       "kesin olarak söylenemez"
+      ]
+     }
+    }
+   ]
   }
  ]
 }
