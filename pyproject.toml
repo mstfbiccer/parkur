@@ -1,9 +1,10 @@
 [project]
 name = "parkur"
 version = "0.1.1"
-description = "Bulut, yerel ve Colab modellerini aynı testlerde yarıştıran masaüstü uygulaması."
+description = "Race language models on the same tests: cloud APIs, local models and Colab."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "parkur/web/*/LICENSE-*.txt"]
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "uvicorn>=0.32", "httpx>=0.27", "tokenizers>=0.20,<1", "pywebview>=5.3", "mcp>=2,<3",
   "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'"]  # needed by mcp; 48 is the last one with Intel Mac wheels

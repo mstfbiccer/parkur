@@ -18,6 +18,12 @@ app = Path(sys.argv[1]).resolve()
 console = app.with_name("parkur-mcp.exe") if sys.platform == "win32" else app
 env = os.environ | {"PARKUR_HOME": tempfile.mkdtemp(), "PARKUR_KEYS": "file", "PARKUR_PORT": "8398", "LANG": "en_US.UTF-8"}
 
+legal = app.parents[1] / "Resources" if sys.platform == "darwin" else app.parent
+assert "MIT License" in (legal / "LICENSE").read_text("utf-8")
+others = (legal / "THIRD_PARTY_LICENSES.txt").read_text("utf-8")
+assert all(f"\n{name}" in others for name in ("Python 3", "pywebview", "tokenizers", "openssl", "marked", "Roboto")), "a licence is missing"
+print("licences are included")
+
 out = subprocess.run([console, "list"], env=env, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
 assert out.returncode == 0 and "guardrail-en" in out.stdout, (out.stdout, out.stderr)
 print("terminal works")

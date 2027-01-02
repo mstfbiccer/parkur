@@ -1,0 +1,5 @@
+VCRUNTIME140.dll, VCRUNTIME140_1.dll, ucrtbase.dll and the api-ms-win-*.dll files
+are redistributable parts of Microsoft Visual C++ and the Windows SDK. Python for
+Windows includes them. They are not open source. Microsoft lets programs ship
+them under the Visual Studio redistribution terms:
+https://visualstudio.microsoft.com/license-terms/
