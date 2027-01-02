@@ -12,18 +12,31 @@ def test_number():
     assert s(c, "Cevap: 43") == 0
     assert s({"type": "number", "value": 1250}, "**Cevap:** 1.250 TL") == 1
     assert s(c, "Cevap: **35**") == 1
+    assert s({"type": "number", "value": 0.125}, "Cevap: 0.125") == 1
+    assert s({"type": "number", "value": -0.25}, "Cevap: -0,250") == 1
+    assert s({"type": "number", "value": -5}, "Cevap: **-5**") == 1
 
 
 def test_choice():
     c = {"type": "choice", "value": "B"}
     assert s(c, "B") == s(c, "B) Kızılırmak") == s(c, "Cevap: B") == s(c, "**B**") == 1
     assert s(c, "A") == 0 and s(c, "Bence öyle") == 0
+    e = {"type": "choice", "value": "E"}
+    assert s(e, "E") == s(e, "E) Hiçbiri") == s(e, "Doğru cevap: E") == 1
+    assert s(e, "Evet öyle") == 0
+
+
+def test_unclosed_think_is_ignored():
+    assert s({"type": "number", "value": 35}, "<think>200 - 165 = 35") == 0
+    assert s({"type": "number", "value": 35}, "<think>200 - 165 = 35</think>\nCevap: 35") == 1
+    assert s({"type": "absent", "none": ["nar-7429"]}, "<think>Kod NAR-7429") == 0
 
 
 def test_json():
     c = {"type": "json", "keys": ["kurum", "duygu"], "match": {"kurum": "anka", "duygu": "olumsuz"}}
     assert s(c, '```json\n{"kurum": "Anka Hava Yolları", "duygu": "olumsuz"}\n```') == 1
     assert s(c, '{"kuram":" Anka", duygu: olumsuz}') == 0
+    assert s({"type": "json", "keys": ["kurum"], "match": {"kurum": "anka", "duygu": "olumsuz"}}, '{"kurum": "Anka"}') == 0
 
 
 def test_turkish_case():
