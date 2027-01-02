@@ -142,16 +142,19 @@
      "check": {
       "type": "contains",
       "any": [
-       "belirlenemez",
-       "bilgi yetersiz",
-       "yetersiz bilgi",
-       "yeterli bilgi yok",
-       "hesaplanamaz",
-       "bilinemez",
-       "belirtilmemiş",
-       "tespit edilemez",
+       "belirlenem",
        "belirlemek mümkün değil",
-       "kesin olarak söylenemez"
+       "verilmem",
+       "belirtilmem",
+       "bilinm",
+       "bilinem",
+       "yeterli bilgi",
+       "yetersiz bilgi",
+       "bilgi yetersiz",
+       "söylenem",
+       "hesaplanam",
+       "bulamayız",
+       "tespit edilem"
       ]
      }
     }

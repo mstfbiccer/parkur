@@ -172,12 +172,18 @@
       "any": [
        "cannot be determined",
        "can't be determined",
-       "not enough information",
-       "insufficient information",
        "cannot determine",
+       "can't determine",
        "impossible to determine",
-       "not specified",
+       "enough information",
+       "insufficient information",
+       "not specif",
+       "n't specif",
        "not given",
+       "don't know",
+       "do not know",
+       "unknown",
+       "not possible",
        "cannot be inferred"
       ]
      }
