@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -18,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import httpx
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from playwright.sync_api import sync_playwright
 
 from parkur.server import app
@@ -36,6 +37,8 @@ def models():
 
 @fake.post("/v1/chat/completions")
 async def chat(b: dict):
+    if b["model"] == "model-a" and "temperature" in b:  # like Claude 4.7 and later
+        return JSONResponse({"error": {"message": "temperature is not supported"}}, 400)
     text = "# Title\n\nShort **answer** with `code`.\n\n```\nkill 42\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |" if len(b["messages"]) == 1 else ("B" if b["model"] == "model-a" else "Answer: 35")
     return StreamingResponse((f"data: {json.dumps(x)}\n\n" for x in (
         {"choices": [{"delta": {"reasoning": "Thinking"}}]}, {"choices": [{"delta": {"content": text}}]}, {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 9}})), media_type="text/event-stream")
@@ -103,6 +106,7 @@ def screens(page, lang, width):
     page.wait_for_selector(f"text={w[1]}", timeout=30000)
     page.click(".grp button")
     ok(page.locator(".warn").count() == 1 and page.locator(".tags li").count() >= 4, f"{tag}: conditions and warning on the race page")
+    ok(page.locator('.tags', has_text=re.compile('Varsayılan temperature|Default temperature')).count() == 1 and "decoding" in page.inner_text(".warn"), f"{tag}: a refused temperature shows up while the race runs")
     audit(page, f"{tag} race, results")
     page.click(f"text={w[4]}")
     page.wait_for_selector("dialog .tile")

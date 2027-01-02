@@ -275,11 +275,9 @@ async def get_run(rid: str, after: int = 0):
         x["stats"] = json.loads(x["stats"])
     if r["note"] == "closed":
         r["note"] = tr("Uygulama kapandığı için yarım kaldı.")
-    cfg, more = json.loads(r["config"]), {}
-    if not after:
-        race = export.Race(r | {"config": cfg}, [])
-        more = {"config": cfg, "conditions": {m["id"]: race.tags(m) for m in race.models}, "warning": race.warning()}
-    return r | {"config": None, "results": res, "colab": colab.state["busy"]} | more
+    race = export.Race(r | {"config": json.loads(r["config"])}, [])  # conditions can change while the race runs, so every poll gets them
+    return r | {"config": None if after else race.cfg, "results": res, "colab": colab.state["busy"],
+                "conditions": {m["id"]: race.tags(m) for m in race.models}, "warning": race.warning()}
 
 
 @app.post("/api/runs/{rid}/stop")

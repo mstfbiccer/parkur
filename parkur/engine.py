@@ -62,6 +62,16 @@ def _save(run_id, mid, sid, cid, value, text, reason, stats):
               run_id, mid, sid, cid, value, text[:20000], reason, json.dumps(stats))
 
 
+def _provider_default(run_id, mid):
+    """The model refused our temperature and answered with its provider's own, which only shows once it answers."""
+    r = store.one("SELECT config FROM runs WHERE id=?", run_id)
+    cfg = json.loads(r["config"]) if r else {"models": []}
+    for m in cfg["models"]:
+        if m["id"] == mid and m["cond"]["temperature"] != "default":
+            m["cond"]["temperature"] = "default"
+            store.run("UPDATE runs SET config=? WHERE id=?", json.dumps(cfg, ensure_ascii=False), run_id)
+
+
 async def _api_model(run_id, m, todo, setup):
     opts = json.loads(m["opts"])
 
@@ -69,6 +79,8 @@ async def _api_model(run_id, m, todo, setup):
         try:
             text, st = await providers.ask(m["provider_id"], m["model"], to_messages(g, c, setup["extra"]), temperature=setup["temperature"],
                                            max_tokens=g.get("max_tokens", 512) + 64, thinking=bool(opts.get("thinking")))
+            if st.get("temperature") is None:
+                _provider_default(run_id, m["id"])
             v, why = scoring.score(c["check"], text)
             if not v and st.get("finish") == "length":
                 why += tr(" (cevap max token sınırında kesildi)")

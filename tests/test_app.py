@@ -23,7 +23,7 @@ def reply(req: httpx.Request):
         return httpx.Response(200, json={"data": [{"id": "model-a", "pricing": {"prompt": "0.000001", "completion": "0.000002"}}, {"id": "x-embed"}]})
     body = json.loads(req.content)
     seen.setdefault("bodies", []).append(body)
-    if "temperature" in body and body["model"] == "titiz":
+    if "temperature" in body and body["model"].startswith("titiz"):
         return httpx.Response(400, json={"error": {"message": "temperature is not supported"}})
     if seen["fail"]:
         seen["fail"] -= 1
@@ -138,6 +138,18 @@ def test_same_conditions_for_everyone(web):
     assert run["conditions"][chat] == ["Düz prompt", "4-bit", "Greedy"] and run["conditions"][other][-1] == "Temperature 0"
     assert "eşitlenemez" in run["warning"] and "Farklı olan" not in run["warning"]
     assert web.get(f"/api/runs/{rid}?after=1").json()["config"] is None
+
+
+def test_refused_temperature_is_not_shown_as_zero(web):
+    providers._dropped.clear()
+    web.post("/api/providers", json={"id": "openai", "key": SECRET})
+    picky, other = add(web, "openai", "titiz-2"), add(web, "openai", "model-d")
+    run = finish(web, [picky, other], ["talimat"])
+    assert all(r["score"] is not None for r in run["results"]), "the question is asked again without a temperature"
+    assert run["conditions"][picky][-1] == "Varsayılan temperature" and run["conditions"][other][-1] == "Temperature 0"
+    assert "Farklı olan: decoding" in run["warning"]
+    late = web.get(f"/api/runs/{run['id']}?after=1").json()
+    assert late["conditions"] == run["conditions"] and late["warning"] == run["warning"], "it only becomes known while the race runs"
 
 
 def test_colab_rejects_code_in_names(web):

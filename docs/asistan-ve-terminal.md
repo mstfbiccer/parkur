@@ -38,13 +38,13 @@ uv run parkur race -m deepseek-v4.1-flash -t guardrail --prompt prompt.md -o rap
 
 Bu örnekler kaynak koddan çalıştırmak için. İndirdiğin uygulamada `uv run parkur` yerine Mac'te `/Applications/Parkur.app/Contents/MacOS/Parkur`, Windows'ta `parkur-mcp.exe`, Linux'ta `./Parkur/Parkur` yaz.
 
-`-m` ve `-t` birden fazla yazılabilir. Model için kadrodaki adı ya da `openrouter:google/gemma-4-31b` gibi `provider:model` biçimini kullan. Test için `parkur list` çıktısındaki adı ya da **Dosyaya aktar** ile kaydettiğin dosyayı ver. Rapor `.html`, `.csv`, `.md` ya da `.json` olabilir.
+`-m` ve `-t` birden fazla yazılabilir. Model için kadrodaki adı ya da `openrouter:google/gemma-4-31b-it` gibi `provider:model` biçimini kullan. Test için `parkur list` çıktısındaki adı ya da **Dosyaya aktar** ile kaydettiğin dosyayı ver. Rapor `.html`, `.csv`, `.md` ya da `.json` olabilir.
 
 ## Her prompt değişikliğini GitHub'da sına
 
 `prompt.md` dosyanı ve test dosyanı kendi reponda tut. `--min 90` yazarsan bir model yüzde 90'ın altında kaldığında iş başarısız olur.
 
-Colab modellerini adil karşılaştırmak için `--same` ekle. Bu yarışta her Colab modeli düz few-shot prompt ile koşar ve temperature herkes için 0 olur. API modelleri yine kendi chat template'iyle koşar, Parkur bunu sonuçta ayrıca yazar. Asistandan başlatılan yarışta aynı ayar `start_race` aracının `same` parametresidir.
+Colab modellerini adil karşılaştırmak için `--same` ekle. Bu yarışta her Colab modeli düz few-shot prompt ile koşar ve temperature herkes için 0 olur. API modelleri yine kendi chat template'iyle koşar, Parkur bunu sonuçta ayrıca yazar. Bazı modeller temperature kabul etmez ve provider'ın varsayılanıyla cevap verir, sonuçta bu da görünür. Asistandan başlatılan yarışta aynı ayar `start_race` aracının `same` parametresidir.
 
 ```yaml
 name: Prompt
