@@ -21,7 +21,7 @@ def _model(name):
         return m["id"]
     pid, _, model = name.partition(":")
     if pid not in PRESET or not model:
-        raise ValueError(tr("{0} kadroda yok. provider:model biçiminde yazabilirsin, örneğin openai:gpt-5.", name))
+        raise ValueError(tr("{0} kadroda yok. provider:model biçiminde yazabilirsin, örneğin openai:gpt-6.2-sol.", name))
     if not PRESET[pid].get("local") and not store.get_key(pid):
         raise ValueError(tr("{0} için anahtar yok. Uygulamadan bağla ya da {1} ortam değişkenine yaz.", PRESET[pid]["name"], store.key_variable(pid)))
     if not store.one("SELECT 1 FROM providers WHERE id=?", pid):

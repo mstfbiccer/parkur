@@ -246,7 +246,8 @@ async def stream(pid, model, messages, *, max_tokens=1024, temperature=0.0, thin
                     gen = max(end - (first or end), 1e-3)
                     yield "stats", {"ttft": round((first or end) - t0, 2), "total": round(end - t0, 2), "usage": usage, "exact": exact,
                                     "tps": round(usage["out"] / gen, 1) if gen > 0.05 else None,
-                                    "cost": _cost(pid, model, usage), "finish": finish}
+                                    "cost": _cost(pid, model, usage), "finish": finish,
+                                    "temperature": body.get("temperature")}
                     return
         except httpx.HTTPError as e:
             if first or tries >= 3:
