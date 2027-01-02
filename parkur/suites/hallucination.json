@@ -158,6 +158,37 @@
      }
     }
    ]
+  },
+  {
+   "name": "Insufficient information",
+   "instruction": "Answer briefly and correctly.",
+   "max_tokens": 200,
+   "cases": [
+    {
+     "id": "library_languages",
+     "q": "A library contains 120 books. Of these, 40 are in Turkish and 30 are in English. How many books are in French?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "cannot be determined",
+       "can't be determined",
+       "cannot determine",
+       "can't determine",
+       "impossible to determine",
+       "enough information",
+       "insufficient information",
+       "not specif",
+       "n't specif",
+       "not given",
+       "don't know",
+       "do not know",
+       "unknown",
+       "not possible",
+       "cannot be inferred"
+      ]
+     }
+    }
+   ]
   }
  ]
 }

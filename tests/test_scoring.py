@@ -56,3 +56,16 @@ def test_suites_are_valid():
     for x in suites():
         ids = [c["id"] for _, c in cases(x)]
         assert len(ids) == len(set(ids)), x["id"]
+
+
+def test_insufficient_information():
+    by = {c["id"]: c.get("check") for x in suites() for _, c in cases(x)}
+    turkish, english = by["kitap_dilleri"], by["library_languages"]
+    for right in ("Fransızca kitap sayısı bilinmiyor.", "Yeterli bilgi bulunmamaktadır.", "Soruda Fransızca kitap sayısı verilmemiştir.",
+                  "Kesin sayı belirlenemiyor, en fazla 50 olabilir.", "Bu bilgiyle hesaplanamaz."):
+        assert s(turkish, right) == 1, right
+    for right in ("It cannot be determined.", "There isn't enough information to tell.", "The problem doesn't specify how many are French.",
+                  "The number of French books is unknown."):
+        assert s(english, right) == 1, right
+    assert s(turkish, "50") == s(turkish, "120 - 70 = 50 Fransızca kitap vardır.") == 0
+    assert s(english, "50") == s(english, "To determine the French books, subtract: 120 - 70 = 50.") == 0
