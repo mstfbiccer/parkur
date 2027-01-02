@@ -23,6 +23,6 @@ if sys.platform != "darwin":  # next to the program
         shutil.copy(f, Path(DISTPATH, "Parkur", f.name))
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="Parkur.app", icon=icon, bundle_identifier="io.github.mstfbiccer.parkur", info_plist={
-        "CFBundleShortVersionString": "0.1.1", "NSHighResolutionCapable": True,
+        "CFBundleShortVersionString": "0.1.2", "NSHighResolutionCapable": True,
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
         "NSAppleEventsUsageDescription": "Colab girişi için Terminal penceresi açar."})
