@@ -140,4 +140,4 @@ One good question is a real contribution, and [you can suggest it without writin
 
 ## Licence
 
-[MIT](LICENSE). Roboto and Roboto Mono use the SIL Open Font License, marked uses MIT, and DOMPurify uses Apache 2.0 or MPL 2.0.
+[MIT](LICENSE). Roboto and Roboto Mono use the SIL Open Font License, marked uses MIT, and DOMPurify uses Apache 2.0 or MPL 2.0. The download also contains Python and the libraries Parkur needs. `THIRD_PARTY_LICENSES.txt` in the package lists them with their licences.

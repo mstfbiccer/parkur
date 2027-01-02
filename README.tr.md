@@ -140,4 +140,4 @@ Hepsinin nasıl yapılacağı [katkı rehberinde](CONTRIBUTING.tr.md). İlk PR'�
 
 ## Lisans
 
-[MIT](LICENSE). Roboto ve Roboto Mono SIL Open Font License, marked MIT, DOMPurify Apache 2.0 ya da MPL 2.0 ile lisanslı.
+[MIT](LICENSE). Roboto ve Roboto Mono SIL Open Font License, marked MIT, DOMPurify Apache 2.0 ya da MPL 2.0 ile lisanslı. İndirdiğin pakette Python ve Parkur'un kullandığı kütüphaneler de var. Hepsinin lisansı paketteki `THIRD_PARTY_LICENSES.txt` dosyasında yazıyor.

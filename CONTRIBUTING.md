@@ -88,6 +88,12 @@ Put text on the page with the `el()` helper, never with `innerHTML`. Wrap anythi
 
 If you change the interface, run the accessibility check too. The commands are at the top of `tests/a11y.py`.
 
+## Licence of your contribution
+
+Parkur is [MIT](LICENSE) licensed, and so is anything you contribute. You keep your copyright and there is nothing to sign. Send only work you wrote yourself or have the right to share under MIT, including anything an AI tool wrote for you.
+
+If you add a dependency, check that its licence is open source. The package build collects the licence texts and stops if one is missing. The error message tells you which file to add to `licenses/`.
+
 ## Keys
 
 Never put an API key in an issue, a pull request or a screenshot. If it happens, revoke the key at the provider straight away, because deleting the post is not enough.

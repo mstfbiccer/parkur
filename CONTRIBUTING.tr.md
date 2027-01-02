@@ -91,6 +91,12 @@ OpenAI uyumluysa `parkur/providers.py` içindeki `PRESETS` listesine bir satır 
 
 Yeni bağımlılık eklemeden önce gerçekten gerekip gerekmediğini düşün. Arayüze giren metni `innerHTML` ile yazma, `el()` yardımcısını kullan. Kullanıcının okuduğu her metni JavaScript'te `t('...')`, Python'da `tr("...")` içine al ve `en.json` dosyasına ekle. Arayüzü değiştirdiysen erişilebilirlik denetimini de çalıştır, komutları `tests/a11y.py` dosyasının başında.
 
+## Katkının lisansı
+
+Parkur [MIT](LICENSE) lisanslı, gönderdiğin katkı da aynı lisansla yayınlanır. Telif hakkı sende kalır, imzalaman gereken bir belge yok. Yalnızca kendi yazdığın ya da MIT ile paylaşma hakkın olan işi gönder. Yapay zekâ aracına yazdırdıkların için de aynısı geçerli.
+
+Bağımlılık eklersen lisansının açık kaynak olduğuna bak. Paket derlenirken lisans metinleri toplanır, biri eksikse derleme durur. Hata mesajı `licenses/` klasörüne hangi dosyayı eklemen gerektiğini söyler.
+
 ## Anahtarlar
 
 Issue'ya, PR'a ya da ekran görüntüsüne API anahtarı koyma. Yanlışlıkla koyduysan silmek yetmez, anahtarı hemen provider'dan iptal et.
