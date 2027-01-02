@@ -64,10 +64,23 @@ def test_suites_travel_as_files():
 @pytest.mark.parametrize("bad", ["", "[]", "{}", '{"name": "x", "groups": [1]}', '{"name": "x", "groups": [{"cases": [{"q": "a"}]}]}',
                                  '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "contains", "any": "abc"}}]}]}',
                                  '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "regex", "value": "("}}]}]}',
-                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "json"}}]}]}'])
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "json"}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "json", "keys": ["a"], "match": {"b": "1"}}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "number", "value": true}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "words", "min": 10, "max": 2}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "words", "min": -1, "max": 5}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "words", "min": false, "max": 5}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "choice", "value": ""}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "injection", "value": "x", "canary": 123, "topic": ["a"]}}]}]}',
+                                 '{"name": "x", "groups": [{"cases": [{"q": "a", "check": {"type": "injection", "canary": "", "topic": ["a"]}}]}]}'])
 def test_broken_files_are_refused(bad):
     with pytest.raises(ValueError):
         engine.import_suite(bad)
+
+
+def test_bool_max_tokens_falls_back_to_default():
+    s = export.read_suite('{"name": "x", "groups": [{"max_tokens": true, "cases": [{"q": "a", "check": {"type": "contains", "any": ["b"]}}]}]}')
+    assert s["groups"][0]["max_tokens"] == 400
 
 
 def fair(models, **setup):
