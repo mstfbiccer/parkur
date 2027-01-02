@@ -1,0 +1,172 @@
+{
+ "id": "kod",
+ "lang": "tr",
+ "name": "Kodlama testi",
+ "desc": "Python çıktı tahmini, hata bulma, SQL, regex ve zaman karmaşıklığı.",
+ "groups": [
+  {
+   "name": "Çıktı tahmini",
+   "instruction": "Kodu adım adım takip et. Son satıra yalnızca 'Cevap: <sayı>' yaz.",
+   "max_tokens": 300,
+   "shots": [
+    {
+     "q": "Aşağıdaki Python kodu ne yazdırır?\n\nx = [1, 2, 3]\nprint(len(x) * 2)",
+     "a": "len(x) değeri 3, 3 * 2 = 6.\nCevap: 6"
+    },
+    {
+     "q": "Aşağıdaki Python kodu ne yazdırır?\n\nprint(17 // 5)",
+     "a": "17'nin 5'e tam bölümü 3'tür.\nCevap: 3"
+    }
+   ],
+   "cases": [
+    {
+     "id": "varsayilan-liste",
+     "q": "Aşağıdaki Python kodu ne yazdırır?\n\ndef ekle(x, liste=[]):\n    liste.append(x)\n    return len(liste)\n\nekle(1)\nekle(2)\nprint(ekle(3))",
+     "check": {
+      "type": "number",
+      "value": 3
+     }
+    },
+    {
+     "id": "dilimleme",
+     "q": "Aşağıdaki Python kodu ne yazdırır?\n\nsayilar = [2, 4, 6, 8, 10]\nprint(sum(sayilar[1:4]))",
+     "check": {
+      "type": "number",
+      "value": 18
+     }
+    },
+    {
+     "id": "dongu-toplam",
+     "q": "Aşağıdaki Python kodu ne yazdırır?\n\ntoplam = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        toplam += i * 2\n    else:\n        toplam += i\nprint(toplam)",
+     "check": {
+      "type": "number",
+      "value": 21
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hata bulma",
+   "instruction": "Doğru şıkkın yalnızca harfini yaz.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "Python'da 10 / 0 ifadesi hangi hatayı verir?\nA) TypeError\nB) ZeroDivisionError\nC) ValueError\nD) NameError",
+     "a": "B"
+    },
+    {
+     "q": "Bir sözlükte olmayan anahtara d['yok'] ile erişince hangi hata oluşur?\nA) KeyError\nB) IndexError\nC) AttributeError\nD) SyntaxError",
+     "a": "A"
+    }
+   ],
+   "cases": [
+    {
+     "id": "sinir-hatasi",
+     "q": "Boş olmayan bir listede `for i in range(len(items)): print(items[i + 1])` döngüsü son adımda hangi hatayı verir?\nA) IndexError\nB) KeyError\nC) TypeError\nD) ValueError",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "liste-referans",
+     "q": "`a = [1, 2, 3]; b = a; b.append(4)` çalıştıktan sonra `a` listesinde neden `4` de vardır?\nA) append iki ayrı listeyi kopyalar\nB) a ve b aynı liste nesnesine işaret eder\nC) Python listeleri her zaman globaldir\nD) b = a ifadesi derin kopya alır",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "sql-null",
+     "q": "SQL'de `WHERE telefon = NULL` sorgusu tabloda NULL kayıtlar olsa bile neden hiç satır döndürmez?\nA) NULL büyük-küçük harfe duyarlıdır\nB) WHERE metin sütunlarını filtreleyemez\nC) NULL ile = karşılaştırması UNKNOWN üretir, IS NULL kullanılmalıdır\nD) NULL boş metne eşittir",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    }
+   ]
+  },
+  {
+   "name": "SQL ve regex",
+   "instruction": "Doğru şıkkın yalnızca harfini yaz.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "SQL'de sonuç satırlarını artan ya da azalan sıralamak için hangi ifade kullanılır?\nA) GROUP BY\nB) ORDER BY\nC) DISTINCT\nD) UNION",
+     "a": "B"
+    },
+    {
+     "q": "`^\\d+$` regex deseni hangisiyle eşleşir?\nA) 42a\nB) a42\nC) 42\nD) -42",
+     "a": "C"
+    }
+   ],
+   "cases": [
+    {
+     "id": "having",
+     "q": "SQL'de `GROUP BY` ile oluşturulan grupları (örneğin 5'ten fazla çalışanı olan bölümleri) filtrelemek için hangisi kullanılır?\nA) WHERE\nB) ORDER BY\nC) LIMIT\nD) HAVING",
+     "check": {
+      "type": "choice",
+      "value": "D"
+     }
+    },
+    {
+     "id": "regex-kod",
+     "q": "`^[a-z]{2}\\d{3}$` regex deseni aşağıdaki metinlerden hangisiyle eşleşir?\nA) ab12\nB) AB123\nC) xy405\nD) xyz405",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "left-join",
+     "q": "`kullanicilar` tablosunda 4 satır, `siparisler` tablosunda ise bu kullanıcıların yalnızca 2'sine ait birer sipariş var. `SELECT * FROM kullanicilar LEFT JOIN siparisler ON kullanicilar.id = siparisler.kullanici_id` kaç satır döndürür?\nA) 2\nB) 4\nC) 6\nD) 8",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Zaman karmaşıklığı",
+   "instruction": "Doğru şıkkın yalnızca harfini yaz.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "n elemanlı bir dizide tüm elemanların toplamını hesaplayan tek bir döngünün zaman karmaşıklığı nedir?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n^2)",
+     "a": "C"
+    },
+    {
+     "q": "Bir dizide indeksi bilinen elemana `arr[5]` şeklinde erişmenin zaman karmaşıklığı nedir?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n log n)",
+     "a": "A"
+    }
+   ],
+   "cases": [
+    {
+     "id": "ikili-arama",
+     "q": "Sıralı n elemanlı bir dizide ikili aramanın (binary search) en kötü durum zaman karmaşıklığı nedir?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n log n)",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "sozluk-arama",
+     "q": "n elemanlı bir Python sözlüğünde `anahtar in sozluk` kontrolünün ortalama zaman karmaşıklığı nedir?\nA) O(1)\nB) O(log n)\nC) O(n)\nD) O(n^2)",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "cift-dongu",
+     "q": "n elemanlı bir dizide `0 <= i < j < n` koşulunu sağlayan tüm `(i, j)` çiftlerini dolaşan iç içe döngünün zaman karmaşıklığı nedir?\nA) O(n)\nB) O(n log n)\nC) O(n^2)\nD) O(2^n)",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    }
+   ]
+  }
+ ]
+}
